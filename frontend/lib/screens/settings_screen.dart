@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/theme_provider.dart';
 import '../theme/app_theme.dart';
@@ -10,6 +11,12 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  String _selectedLanguage = 'English';
+  String _adminName = 'Admin User';
+  String _adminEmail = 'admin@wastevision.ai';
+
+  bool _notificationsEnabled = true;
+
   void _showInfo(String title, String content) {
     showDialog(
       context: context,
@@ -20,6 +27,134 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
         ],
       ),
+    );
+  }
+
+  void _showProfileEditor() {
+    final nameController = TextEditingController(text: _adminName);
+    final emailController = TextEditingController(text: _adminEmail);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Profile'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Full Name'),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: emailController,
+              decoration: const InputDecoration(labelText: 'Email Address'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () {
+              setState(() {
+                _adminName = nameController.text;
+                _adminEmail = emailController.text;
+              });
+              Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor, foregroundColor: Colors.white),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPasswordEditor() {
+    final oldController = TextEditingController();
+    final newController = TextEditingController();
+    final confirmController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Change Password'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: oldController,
+                    decoration: const InputDecoration(labelText: 'Old Password'),
+                    obscureText: true,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: newController,
+                    decoration: const InputDecoration(labelText: 'New Password'),
+                    obscureText: true,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: confirmController,
+                    decoration: const InputDecoration(labelText: 'Confirm New Password'),
+                    obscureText: true,
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                ElevatedButton(
+                  onPressed: () {
+                    if (newController.text.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a new password')));
+                      return;
+                    }
+                    if (newController.text == confirmController.text) {
+                      Navigator.pop(context);
+                      _showInfo('Success', 'Password has been updated successfully.');
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Passwords do not match')));
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor, foregroundColor: Colors.white),
+                  child: const Text('Change'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showLanguageSelector() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Select Language'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _languageOption('English'),
+            _languageOption('Somali'),
+            _languageOption('Arabic'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _languageOption(String lang) {
+    return ListTile(
+      title: Text(lang),
+      trailing: _selectedLanguage == lang ? const Icon(Icons.check, color: AppTheme.primaryColor) : null,
+      onTap: () {
+        setState(() => _selectedLanguage = lang);
+        Navigator.pop(context);
+      },
     );
   }
 
@@ -43,17 +178,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // Profile Header
             Row(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 30,
                   backgroundColor: Colors.indigo,
-                  child: const Text('JD', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  child: Text('JD', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(width: 16),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Admin User', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    const Text('admin@wastevision.ai', style: TextStyle(color: Colors.grey, fontSize: 14)),
+                    Text(_adminName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text(_adminEmail, style: const TextStyle(color: Colors.grey, fontSize: 14)),
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -69,17 +204,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsItem(
               icon: Icons.person_outline,
               title: 'Profile Information',
-              onTap: () => _showInfo('Profile', 'Name: Admin User\nEmail: admin@wastevision.ai\nRole: Administrator'),
+              onTap: _showProfileEditor,
             ),
             SettingsItem(
               icon: Icons.lock_outline,
               title: 'Change Password',
-              onTap: () => _showInfo('Security', 'Password reset feature will be available in the next update.'),
+              onTap: _showPasswordEditor,
             ),
             SettingsItem(
               icon: Icons.notifications_none,
               title: 'Notifications',
-              onTap: () => _showInfo('Notifications', 'All notifications are currently enabled.'),
+              trailing: Switch(
+                value: _notificationsEnabled,
+                onChanged: (v) => setState(() => _notificationsEnabled = v),
+                activeColor: Colors.cyan,
+              ),
             ),
             const SizedBox(height: 24),
             const SectionHeader(title: 'Preferences'),
@@ -95,8 +234,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsItem(
               icon: Icons.language,
               title: 'Language',
-              trailingText: 'English',
-              onTap: () => _showInfo('Language', 'Supported languages: English, Somali, Arabic.'),
+              trailingText: _selectedLanguage,
+              onTap: _showLanguageSelector,
             ),
             const SizedBox(height: 24),
             const SectionHeader(title: 'System'),

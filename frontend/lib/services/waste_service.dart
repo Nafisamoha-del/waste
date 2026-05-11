@@ -9,12 +9,12 @@ class WasteService {
     if (!kIsWeb && Platform.isAndroid) {
       return 'http://10.0.2.2:3000/api';
     }
-    return 'http://localhost:3000/api';
+    return 'http://127.0.0.1:3000/api';
   }
 
   Future<Map<String, dynamic>> getStats() async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/stats')).timeout(const Duration(seconds: 5));
+      final response = await http.get(Uri.parse('$baseUrl/stats')).timeout(const Duration(seconds: 15));
       if (response.statusCode == 200) {
         return json.decode(response.body);
       }
@@ -31,7 +31,7 @@ class WasteService {
 
   Future<List<dynamic>> getDetections() async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/detections')).timeout(const Duration(seconds: 5));
+      final response = await http.get(Uri.parse('$baseUrl/detections')).timeout(const Duration(seconds: 15));
       if (response.statusCode == 200) {
         return json.decode(response.body);
       }

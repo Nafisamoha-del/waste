@@ -25,6 +25,11 @@ class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: Colors.white,
+      selectedItemColor: primaryColor,
+      unselectedItemColor: Colors.grey,
+    ),
   );
 
   static ThemeData darkTheme = ThemeData(
@@ -43,6 +48,11 @@ class AppTheme {
       color: darkCardColor,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: darkCardColor,
+      selectedItemColor: primaryColor,
+      unselectedItemColor: Colors.white54,
     ),
   );
 }

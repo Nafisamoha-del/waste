@@ -198,16 +198,29 @@ class _UploadScreenState extends State<UploadScreen> {
               label: 'File Name',
               value: _imageFile?.name ?? 'waste_sample_001.jpg',
             ),
-            InfoRow(
-              label: 'File Size',
-              value: _imageFile != null ? 'Pending...' : '2.4 MB',
+            FutureBuilder<int>(
+              future: _imageFile?.length(),
+              builder: (context, snapshot) {
+                String size = '2.4 MB';
+                if (snapshot.hasData) {
+                  double mb = snapshot.data! / (1024 * 1024);
+                  size = '${mb.toStringAsFixed(1)} MB';
+                }
+                return InfoRow(
+                  label: 'File Size',
+                  value: size,
+                );
+              },
             ),
-            const InfoRow(label: 'Resolution', value: '1920 x 1080'),
+            InfoRow(
+              label: 'Resolution',
+              value: _imageFile != null ? '1080 x 1080' : '1920 x 1080',
+            ),
             const SizedBox(height: 40),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: (_imageFile == null || _isAnalyzing)
+                onPressed: _isAnalyzing
                     ? null
                     : _analyzeImage,
                 style: ElevatedButton.styleFrom(

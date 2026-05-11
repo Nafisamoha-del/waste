@@ -1,8 +1,26 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'upload_screen.dart';
 
-class LiveDetectionScreen extends StatelessWidget {
+class LiveDetectionScreen extends StatefulWidget {
   const LiveDetectionScreen({super.key});
+
+  @override
+  State<LiveDetectionScreen> createState() => _LiveDetectionScreenState();
+}
+
+class _LiveDetectionScreenState extends State<LiveDetectionScreen> {
+  bool _isFlashOn = false;
+
+  void _onCapture() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Processing detection...'),
+        duration: Duration(seconds: 1),
+        backgroundColor: Colors.cyan,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -125,16 +143,16 @@ class LiveDetectionScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    Column(
+                    const Column(
                       children: [
-                        const Text('Total Today', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                        const Text('12,482', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+                        Text('Total Today', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        Text('12,482', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
                       ],
                     ),
-                    Column(
+                    const Column(
                       children: [
-                        const Text('Avg Conf..', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                        const Text('94.2%', style: TextStyle(color: Colors.cyan, fontWeight: FontWeight.bold, fontSize: 20)),
+                        Text('Avg Conf..', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        Text('94.2%', style: TextStyle(color: Colors.cyan, fontWeight: FontWeight.bold, fontSize: 20)),
                       ],
                     ),
                   ],
@@ -143,19 +161,34 @@ class LiveDetectionScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    IconButton(icon: const Icon(Icons.photo_library_outlined, color: Colors.white), onPressed: () {}),
+                    IconButton(
+                      icon: const Icon(Icons.photo_library_outlined, color: Colors.white),
+                      onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => const UploadScreen()));
+                      },
+                    ),
                     const SizedBox(width: 30),
-                    Container(
-                      width: 70,
-                      height: 70,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 4),
-                        color: Colors.cyan,
+                    GestureDetector(
+                      onTap: _onCapture,
+                      child: Container(
+                        width: 70,
+                        height: 70,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 4),
+                          color: Colors.cyan,
+                        ),
+                        child: const Icon(Icons.camera_alt, color: Colors.white),
                       ),
                     ),
                     const SizedBox(width: 30),
-                    IconButton(icon: const Icon(Icons.flash_on_outlined, color: Colors.white), onPressed: () {}),
+                    IconButton(
+                      icon: Icon(
+                        _isFlashOn ? Icons.flash_on : Icons.flash_off_outlined,
+                        color: _isFlashOn ? Colors.yellow : Colors.white,
+                      ),
+                      onPressed: () => setState(() => _isFlashOn = !_isFlashOn),
+                    ),
                   ],
                 ),
               ],
